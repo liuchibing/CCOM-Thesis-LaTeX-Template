@@ -14,7 +14,7 @@
 %   \printbibliography     — 无选项时同上；带选项时按 biblatex 原语义
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{ccomthesis}[2026/11/27 v0.2 CCOM thesis class]
+\ProvidesClass{ccomthesis}[2026/11/27 v0.2 CCOM thesis class by LIU Chibing]
 
 %------------------------------------------------------------------
 % 1. 类选项

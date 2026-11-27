@@ -18,5 +18,22 @@ tests/*.txt
 # 仓库根目录的编译产物
 build/
 
+# archives/ 下的历史构建产物（由同目录的 .tex/.bib 可重建）
+archives/**/*.aux
+archives/**/*.bbl
+archives/**/*.bcf
+archives/**/*.blg
+archives/**/*.fdb_latexmk
+archives/**/*.fls
+archives/**/*.log
+archives/**/*.pdf
+archives/**/*.run.xml
+archives/**/*.txt
+archives/**/*.xdv
+
+# 学位论文写作规范原文：版权归中央音乐学院研究生部，不入库。
+# 请在研究生部「下载专区」获取，见 README。
+中央音乐学院研究生学位论文写作规范-*.pdf
+
 # macOS
 .DS_Store

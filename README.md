@@ -43,7 +43,6 @@ latexmk -xelatex main.tex
 | `latexmkrc` | 示例 latexmk 配置（XeLaTeX、产物目录） | 可选 |
 | `biber-pinyin` | 可选：biber 的 workaround 包装脚本（见第五节） | 一般不需要 |
 | `tests/` | 参考文献样式的内部测试（开发用） | — |
-| `中央音乐学院研究生学位论文写作规范-2026年8月修订.pdf` | 排版依据 | — |
 
 ---
 
@@ -743,6 +742,21 @@ zsh check.sh
 
 ## 参考
 
-- 《中央音乐学院研究生学位论文写作规范》2026 年 8 月修订版（仓库内附 PDF）
+- 《中央音乐学院研究生学位论文写作规范》2026 年 8 月修订版。该文件版权归学院所有，本仓库不转载，请至学院官网研究生部公告栏查找原文。
 - [biblatex-gb7714-2015](https://github.com/hushidong/biblatex-gb7714-2015)（`chinese-cajhss` 基础样式）
-- 中央音乐学院学位论文格式的历史讨论与排版记录见 `archives/`
+
+---
+
+## 作者
+
+LIU Chibing — 设计、实现与维护。部分代码、文档与测试在AI协助下完成。
+
+---
+
+## 许可
+
+本仓库的 LaTeX 代码以 [LaTeX Project Public License 1.3c](https://www.latex-project.org/lppl.txt)（或以后版本）发布，见 `LICENSE.txt`。允许使用、修改和再分发，要求修改后的文件改名，以免与他人版本混淆。
+
+校徽 `ccom_logo.jpg` 与规范 PDF 不在该许可范围内，版权归中央音乐学院所有，见 `NOTICE`。
+
+如果你在论文里用了本模版并公开发布了论文，欢迎在致谢或文末提一句模版来源；这不是许可要求。
