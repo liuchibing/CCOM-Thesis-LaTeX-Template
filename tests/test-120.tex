@@ -1,0 +1,14 @@
+\documentclass[UTF8,zihao=-4]{ctexart}
+\pagestyle{empty}
+
+\usepackage[backend=biber,style=ccom,gbnamefmt=fullname,sortlocale=en_US]{biblatex}
+\addbibresource{test-120.bib}
+\renewcommand*{\bibfont}{\zihao{5}}
+
+\begin{document}
+
+\nocite{*}
+
+\printccombibliography
+
+\end{document}

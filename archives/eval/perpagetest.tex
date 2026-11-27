@@ -1,0 +1,14 @@
+\documentclass[UTF8,zihao=-4,fontset=fandol]{ctexart}
+\pagestyle{empty}
+\usepackage[backend=biber,style=chinese-css,gbfootbib=true,gbfnperpage=true]{biblatex}
+\addbibresource{test2.bib}
+\begin{document}
+第一页第一个注\footfullcite[56]{yu2000}。
+
+第一页第二个注\footfullcite[782]{sima1974}。
+
+\newpage
+第二页第一个注\footfullcite[35]{lang2001}。
+
+第二页第二个注\footfullcite[10-11]{huang1995}。
+\end{document}

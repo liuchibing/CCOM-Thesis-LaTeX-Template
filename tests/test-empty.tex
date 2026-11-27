@@ -1,0 +1,19 @@
+\documentclass[UTF8,zihao=-4]{ctexart}
+\pagestyle{empty}
+
+\usepackage{circledtext}
+\renewcommand{\thefootnote}{\circledtext[charf=\tiny]{\arabic{footnote}}}
+\usepackage[perpage]{footmisc}
+
+\usepackage[backend=biber,style=ccom,gbnamefmt=fullname,sortlocale=en_US]{biblatex}
+\addbibresource{test.bib}
+\renewcommand*{\bibfont}{\zihao{5}}
+
+\begin{document}
+
+% 只引用：著作、论文、英文著作——古籍与其他两类应为空
+著作\footfullcite[56]{yu2000}；期刊\footfullcite[10-11]{huang1995}；英文\footfullcite[12]{dahlhaus1978}。
+
+\printccombibliography
+
+\end{document}

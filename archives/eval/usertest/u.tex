@@ -1,0 +1,8 @@
+\documentclass[UTF8,zihao=-4,fontset=fandol]{ctexart}
+\usepackage[backend=biber,style=chinese-cajhss,sortlocale=en_US]{biblatex}
+\addbibresource{t.bib}
+\AtEveryBibitem{\printtext{\textbf{[userd=\printfield{userd}]}}}
+\begin{document}
+X\footfullcite{d1978}
+\printbibliography
+\end{document}

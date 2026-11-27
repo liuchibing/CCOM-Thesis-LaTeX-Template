@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# biber-pinyin — 可选的 biber 包装脚本（workaround）
+#
+# 仅当 biber 在 macOS + TeX Live 2026 的 PAR 单文件版上报告
+#   Unicode/Collate/CJK/Pinyin.pm 或 zh_pin.pl 找不到，
+# 且 sortlocale=zh__pinyin 生成的 .bbl 为 0 字节时使用。
+# 正常情况下请直接使用 biber，不要启用本脚本。
+#
+# 背景：该版 biber 打包时把
+#   Unicode/Collate/CJK  →  CJK;lib/Unicode/Collate/CJK
+# 分号被当作路径分隔符，导致拼音排序模块无法加载。
+#
+# 用法（与 biber 命令完全兼容）：
+#   ./biber-pinyin <jobname> [选项...]
+# 或在 .latexmkrc 中：
+#   $biber = './biber-pinyin %O %S';
+#
+# 首次运行会在本脚本所在目录建立 .biber-cache/
+# （可用环境变量 BIBER_CACHE_DIR 覆盖），自动修正 PAR 缓存中的
+# CJK 路径；之后复用已修复的缓存，操作幂等。
+# .biber-cache/ 只在本机有效，请加入 .gitignore。
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+CACHE_DIR="${BIBER_CACHE_DIR:-$SCRIPT_DIR/.biber-cache}"
+mkdir -p "$CACHE_DIR"
+export TMPDIR="$CACHE_DIR"
+
+shopt -s nullglob
+
+has_biber_pm() {
+  local f
+  for f in "$CACHE_DIR"/par-*/cache-*/inc/lib/Biber.pm; do
+    if [[ -e "$f" ]]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+# 若缓存未解包，先用 --help 触发解包（无副作用）
+if ! has_biber_pm; then
+  biber --help >/dev/null 2>&1 || true
+fi
+
+# 修复错误的 CJK 路径（首次需要；之后幂等）
+for inc in "$CACHE_DIR"/par-*/cache-*/inc/lib; do
+  if [[ ! -d "$inc" ]]; then
+    continue
+  fi
+  bad="$inc/Unicode/Collate/CJK;lib/Unicode/Collate/CJK"
+  good="$inc/Unicode/Collate/CJK"
+  if [[ -d "$bad" && ! -d "$good" ]]; then
+    mv -- "$bad" "$good"
+    echo "[biber-pinyin] fixed Unicode/Collate/CJK path in PAR cache" >&2
+  fi
+done
+
+exec biber "$@"

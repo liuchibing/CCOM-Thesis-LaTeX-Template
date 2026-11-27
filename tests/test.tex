@@ -1,0 +1,27 @@
+\documentclass[UTF8,zihao=-4]{ctexart}
+\pagestyle{empty}
+
+% 文档层：脚注编号（用户既有方案）
+\usepackage{circledtext}
+\renewcommand{\thefootnote}{\circledtext[charf=\tiny]{\arabic{footnote}}}
+\usepackage[perpage]{footmisc}
+
+\usepackage[backend=biber,style=ccom,gbnamefmt=fullname,sortlocale=zh__pinyin]{biblatex}
+\addbibresource{test.bib}
+\renewcommand*{\bibfont}{\zihao{5}}
+
+\begin{document}
+
+\section*{脚注}
+
+著作\footfullcite[56]{yu2000}；译著\footfullcite[35]{lang2001}；期刊\footfullcite[10-11]{huang1995}。
+
+析出\footfullcite[176]{liu1990}；古籍\footfullcite[782]{sima1974}；报纸\footfullcite{shi2002}。
+
+英文专著\footfullcite[12]{dahlhaus1978}；英文论文\footfullcite{rice2003}；词条\footfullcite[750]{violoncello2001}。
+
+电子\footfullcite{liu2023}；学位论文\footfullcite{zhang2019}。
+
+\printccombibliography
+
+\end{document}

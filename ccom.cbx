@@ -1,0 +1,32 @@
+% ccom.cbx —— 中央音乐学院学位论文引用样式（原型 v0.1）
+% 依赖：biblatex-gb7714-2015 中的 chinese-cajhss
+% 设计：一套 driver 同时供脚注与文献表；编号/缩进由文档层负责
+\ProvidesFile{ccom.cbx}[2026/11/26 v0.1 CCOM thesis citation style]
+
+\RequireCitationStyle{chinese-cajhss}
+\RequirePackage{xstring}
+
+%------------------------------------------------------------
+% 1. 引用处页码：中文「第x页」，英文 p.12 / pp.20-35
+%------------------------------------------------------------
+\DeclareFieldFormat{postnote}{%
+  \iffieldequalstr{userd}{chinese}%
+    {第#1页}%
+    {\IfSubStr{#1}{-}{pp.#1}{p.#1}}}
+
+%------------------------------------------------------------
+% 2. 脚注全文引用
+%    - 姓名取文献表的上限（译者不截断）
+%    - 中文条目末尾补句号
+%------------------------------------------------------------
+\DeclareCiteCommand{\footfullcite}[\mkbibfootnote]
+  {\defcounter{maxnames}{\blx@maxbibnames}%
+   \defcounter{minnames}{\blx@minbibnames}%
+   \usebibmacro{prenote}}
+  {\usebibmacro{citeindex}%
+   \usedriver
+     {\DeclareNameAlias{sortname}{default}}
+     {\thefield{entrytype}}}
+  {\multicitedelim}
+  {\usebibmacro{postnote}%
+   \unspace\iffieldequalstr{userd}{chinese}{\gbpunctdot}{\adddot}}

@@ -1,0 +1,389 @@
+% ccom.bbx —— 中央音乐学院学位论文文献样式（原型 v0.1）
+% 基础：chinese-cajhss（人文社科综合学术期刊·注释体例）
+\ProvidesFile{ccom.bbx}[2026/11/26 v0.1 CCOM thesis bibliography style]
+
+\RequireBibliographyStyle{chinese-cajhss}
+
+%============================================================
+% 〇、参考文献表：序号 1. 2. 3. 与分节
+%============================================================
+% 参考文献表环境：自定义计数器，只给实际输出的条目编号
+\newcounter{ccomrefnum}
+% 本节文献表的最大序号：\printccombibliography 在打开列表前设置，
+% 列表环境开始时据其量取 \labelwidth——与 enumerate 相同，
+% 标签栏宽度即最长序号的自然宽度，不另加固定余量
+\newcounter{ccommaxrefnum}
+\newcommand*{\ccom@setlabelwidth}{%
+  \settowidth{\labelwidth}{\theccommaxrefnum.}}
+\defbibenvironment{bibliography}
+  {\list
+     {\stepcounter{ccomrefnum}\theccomrefnum.}
+     {\ccom@setlabelwidth
+      \setlength{\labelsep}{\biblabelsep}%
+      \setlength{\leftmargin}{\labelwidth}%
+      \addtolength{\leftmargin}{\labelsep}%
+      \setlength{\itemindent}{0pt}%
+      \setlength{\itemsep}{\bibitemsep}%
+      \setlength{\parsep}{\bibparsep}}%
+   \renewcommand*{\makelabel}[1]{##1\hfil}}
+  {\endlist}
+  {\item}
+
+% 过滤器：中文 / 外文
+\defbibcheck{ccomcn}{\iffieldequalstr{userd}{chinese}{}{\skipentry}}
+\defbibcheck{ccomforeign}{\iffieldequalstr{userd}{chinese}{\skipentry}{}}
+
+% 中文子类：著作（专著、编著、译著、论文集）
+\defbibcheck{ccomcnbook}{%
+  \iffieldequalstr{userd}{chinese}%
+    {\iffieldequalstr{entrysubtype}{classic}{\skipentry}%
+     {\ifboolexpr{test{\ifentrytype{book}} or test{\ifentrytype{collection}} or test{\ifentrytype{mvbook}}}
+        {}{\skipentry}}}%
+    {\skipentry}}
+
+% 中文子类：论文（期刊、析出、词条、学位、报纸）
+\defbibcheck{ccomcnarticle}{%
+  \iffieldequalstr{userd}{chinese}%
+    {\ifboolexpr{test{\ifentrytype{article}} or test{\ifentrytype{incollection}} or
+                 test{\ifentrytype{inreference}} or test{\ifentrytype{inproceedings}} or
+                 test{\ifentrytype{thesis}} or test{\ifentrytype{newspaper}} or
+                 test{\ifentrytype{periodical}}}
+       {}{\skipentry}}%
+    {\skipentry}}
+
+% 中文子类：古籍
+\defbibcheck{ccomcnguji}{%
+  \iffieldequalstr{userd}{chinese}%
+    {\iffieldequalstr{entrysubtype}{classic}{}{\skipentry}}%
+    {\skipentry}}
+
+% 中文子类：其他（电子文献等）
+\defbibcheck{ccomcnoter}{%
+  \iffieldequalstr{userd}{chinese}%
+    {\ifboolexpr{test{\ifentrytype{online}} or test{\ifentrytype{report}} or
+                 test{\ifentrytype{misc}} or test{\ifentrytype{manual}}}
+       {}{\skipentry}}%
+    {\skipentry}}
+
+%------------------------------------------------------------
+% 预处理：统计各类条目数，空类不输出标题
+%------------------------------------------------------------
+\newcounter{ccomcntbook}
+\newcounter{ccomcntarticle}
+\newcounter{ccomcntguji}
+\newcounter{ccomcntother}
+\newcounter{ccomcntforeign}
+
+\AtDataInput{%
+  \iffieldequalstr{userd}{chinese}%
+    {\ifboolexpr{test{\ifentrytype{book}} or test{\ifentrytype{collection}} or test{\ifentrytype{mvbook}}}
+       {\iffieldequalstr{entrysubtype}{classic}
+          {\global\advance\c@ccomcntguji\@ne}
+          {\global\advance\c@ccomcntbook\@ne}}%
+       {\ifboolexpr{test{\ifentrytype{article}} or test{\ifentrytype{incollection}} or
+                     test{\ifentrytype{inreference}} or test{\ifentrytype{inproceedings}} or
+                     test{\ifentrytype{thesis}} or test{\ifentrytype{newspaper}} or
+                     test{\ifentrytype{periodical}}}
+          {\global\advance\c@ccomcntarticle\@ne}
+          {\global\advance\c@ccomcntother\@ne}}}%
+    {\global\advance\c@ccomcntforeign\@ne}}
+
+\newcommand*{\ccom@subbib}[3]{%
+  \ifnumgreater{\value{#1}}{0}
+    {\printbibliography[heading=subbibliography,title={#2},check=#3]}
+    {}}
+
+% 分节标题：规范 p.73 要求"一、中文参考文献""（一）著作"等均用小四号字
+\newcommand*{\ccom@bibhead}[1]{%
+  \par\addvspace{\baselineskip}%
+  {\centering\songti\zihao{-4}#1\par}%
+  \addvspace{0.5\baselineskip}%
+  \@afterheading}
+% 子类标题（（一）著作…）统一走 \ccom@bibhead
+\defbibheading{subbibliography}{\ccom@bibhead{#1}}
+
+% 输出整个参考文献表
+\newcommand*{\printccombibliography}{%
+  \setcounter{ccomrefnum}{0}%
+  % 中文部分四小类连续编号，标签栏按总数（本节最大序号）统一加宽
+  \setcounter{ccommaxrefnum}{\numexpr\value{ccomcntbook}+\value{ccomcntarticle}+\value{ccomcntguji}+\value{ccomcntother}\relax}%
+  \ifnum\value{ccommaxrefnum}>0\relax
+    \ccom@bibhead{一、中文参考文献}%
+    \ccom@subbib{ccomcntbook}{（一）著作}{ccomcnbook}%
+    \ccom@subbib{ccomcntarticle}{（二）论文}{ccomcnarticle}%
+    \ccom@subbib{ccomcntguji}{（三）古籍}{ccomcnguji}%
+    \ccom@subbib{ccomcntother}{（四）其他}{ccomcnoter}%
+  \fi
+  \ifnum\value{ccomcntforeign}>0\relax
+    \setcounter{ccomrefnum}{0}%
+    \setcounter{ccommaxrefnum}{\value{ccomcntforeign}}%
+    \ccom@bibhead{二、外（英）文参考文献}%
+    \printbibliography[heading=none,check=ccomforeign]%
+  \fi
+}
+
+%============================================================
+% 一、中文条目
+%============================================================
+
+% 1. 析出文献：见 → 载于；「译」后不加句点；英文 in 后留空格
+\DefineBibliographyStrings{english}{%
+  incn           = {载于},
+  bytranslatorcn = {译},
+  in             = {in\addspace},
+  editor         = {ed\adddot\addspace}}
+
+% 2. 译著：去掉「译」后面的句点
+\renewbibmacro*{translator+others}{%
+  \ifboolexpr{
+    test \ifusetranslator
+    and
+    not test {\ifnameundef{translator}}
+  }
+  {\usebibmacro{bbx:dashcheck}
+     {\bibnamedash}
+     {\renewcommand{\aftertransdelim}{}%
+      \printnames{translator}%
+      \usebibmacro{bbx:savehash}}%
+   \clearname{translator}%
+   \setunit{\printdelim{nameyeardelim}}}%
+  {\global\undef\bbx@lasthash
+   \usebibmacro{labeltitle}%
+   \setunit*{\printdelim{nonameyeardelim}}}%
+  \usebibmacro{date+extradate}}
+
+% 3. 析出文献：编者与论文集名之间不加任何标点
+\renewbibmacro*{inbook:parent}{%
+  \usebibmacro{bybookauthor}%
+  \ifboolexpr{test{\iffieldundef{bookauthor}} and test{\iffieldundef{editor}}}%
+    {}{\iffieldequalstr{userd}{chinese}{\setunit{\unspace}}{\printtext{\space}}}%
+  \ifboolexpr{test{\iffieldequalstr{entrysubtype}{classic}}}{}
+    {\iffieldundef{series}{}{\usebibmacro{series+number}\setunit{\addcolon\addspace}}}%
+  \usebibmacro{maintitle+booktitle}%
+  \usebibmacro{inbook:volume+number}%
+  \ifboolexpr{test {\iffieldequalstr{entrysubtype}{classic}}}%
+    {\iffieldundef{series}{}{\newunit\usebibmacro{series+number}}}{}%
+  \newunit\newblock
+  \ifboolexpr{test {\iffieldequalstr{entrysubtype}{classic}}}{}{\printfield{edition}}%
+  \newunit
+  \newunit\newblock
+  \usebibmacro{publisher+location+date}%
+  \ifboolexpr{test {\iffieldequalstr{entrysubtype}{classic}}}{\printfield{edition}}{}}
+
+% 4. 报纸：第×期、第×版
+\DeclareFieldFormat[newspaper]{number}{第#1期}
+\DeclareFieldFormat[newspaper]{pages}{第#1版}
+
+% 5. 电子文献：访问于（只加一个逗号，去掉重复标点）
+\renewbibmacro*{url+urldate}{%
+  \iffieldundef{url}%
+    {}%
+    {\printfield{url}}%
+  \iffieldundef{urlyear}%
+    {}%
+    {\setunit*{\iffieldequalstr{userd}{chinese}{\gbpunctcomma}{\addcomma\space}}%
+     \iffieldequalstr{userd}{chinese}%
+       {\printtext{访问于}\printtext{\blx@gbdatecn{}{url}}}%
+       {\printtext{accessed }\printtext{\blx@gbdatecn{}{url}}}}}
+
+% 5b. 引用处页码前的标点：中文用全角逗号
+\renewbibmacro*{postnote}{%
+  \iffieldundef{postnote}%
+    {}%
+    {\unspace\setunit{\iffieldequalstr{userd}{chinese}{\gbpunctcomma}{\addcomma\space}}%
+     \printfield{postnote}}}
+
+% 5c. 页码前的标点：报纸不加，外文用句点
+\DeclareDelimFormat{bibpagespunct}{%
+  \ifentrytype{newspaper}{\unspace}%
+    {\iffieldequalstr{userd}{chinese}{\unspace\gbpunctcomma}{\addperiod\space}}}
+
+% 5d. 页码格式：中文第x页，外文 p.12 / pp.151-179
+\DeclareFieldFormat{pages}{%
+  \iffieldequalstr{userd}{chinese}%
+    {\printtext{\bibstring{serialcn}#1\addthinspace 页}}%
+    {\IfSubStr{#1}{-}{pp.#1}{p.#1}}}
+
+%============================================================
+% 二、英文条目
+%============================================================
+
+% 6. 作者与题名之间：中文「：」，英文「, 」
+%    冒号实际由 title 宏内部的 \setunit 输出，labelnamepunct 不在该路径上
+\renewbibmacro*{title}{%
+  \ifboolexpr{%
+    test{\iffieldundef{title}}%
+    and
+    test{\iffieldundef{subtitle}}%
+  }%
+    {}%
+    {\setunit{\iffieldequalstr{userd}{chinese}{\gbpunctcolon}{\gbpunctcommalanen}}%
+     \printtext[title]{\bibtitlefont
+       \printfield[titlecase]{title}%
+       \ifboolexpr{test {\iffieldundef{subtitle}}}%
+         {}{\setunit{\subtitlepunct}%
+            \printfield[titlecase]{subtitle}}%
+       \iffieldundef{titleaddon}{}%
+         {\setunit{\subtitlepunct}\printfield{titleaddon}}%
+       \iftoggle{bbx:gbtype}{%
+         \iffieldundef{entrysubtype}{\printfield[gbtypeflag]{usera}}%
+           {\iffieldequalstr{entrysubtype}{standard}{\printfield[gbtypeflags]{usera}}%
+              {\iffieldequalstr{entrysubtype}{news}{\printfield[gbtypeflagn]{usera}}%
+                 {\printfield[gbtypeflag]{usera}}}}%
+       }{}%
+     }%
+    }}
+
+% 7. 期刊卷期：英文 47(2)
+\renewbibmacro*{volume+number+eid}{%
+  \iffieldequalstr{userd}{chinese}%
+    {\iffieldundef{volume}{}{\printfield{volume}}%
+     \iffieldundef{number}{}{\printfield{number}}}%
+    {\iffieldundef{volume}{}{\setunit{\addcomma\space}\printfield{volume}}%
+     \iffieldundef{number}{}{(\printfield{number})}%
+     \setunit{\addcomma\space}%
+     \printfield{eid}}}
+
+\DeclareFieldFormat[article,periodical,newspaper]{volume}{%
+  \iffieldequalstr{userd}{chinese}%
+    {\iffieldint{volume}{\bibstring{serialcn}#1\bibstring{volumecn}}{#1}}%
+    {#1}}
+
+\DeclareFieldFormat[article,periodical]{number}{%
+  \iffieldequalstr{userd}{chinese}%
+    {\iffieldint{number}%
+       {\setcounter{numberwithoutzero}{#1}%
+        \printtext{\bibstring{serialcn}\addthinspace\arabic{numberwithoutzero}\addthinspace 期}}%
+       {\printtext{\bibstring{serialcn}\addthinspace#1\addthinspace 期}}}%
+    {#1}}
+
+% 8. 英文专著：题名与出版者之间用句点
+% 8a. 词条题名加引号（英文）
+\DeclareFieldFormat[inreference]{title}{%
+  \iffieldequalstr{userd}{chinese}{\gbpunctttl#1\gbpunctttr}{\mkbibquote{#1}}}
+
+% 8b. 词条（@inreference）专用 driver
+%     规范 p.72：
+%     “词条名”, in Stanley Sadie (edited), The New Grove … (Second edition),
+%     London: Macmillan Publishers Ltd., 2001, vol. 26, p.750.
+%     与析出文献的差别：编者用 (edited) 而不用 ed.；版次带圆括号且紧跟词典名；
+%     卷号置于出版年之后、页码之前。
+\newcommand*{\ccom@editionword}[1]{%
+  \ifcase#1\or First\or Second\or Third\or Fourth\or Fifth\or
+    Sixth\or Seventh\or Eighth\or Ninth\or Tenth\or
+    Eleventh\or Twelfth\or Thirteenth\or Fourteenth\or Fifteenth\or
+    Sixteenth\or Seventeenth\or Eighteenth\or Nineteenth\or Twentieth\else#1\fi}
+
+% 版次：整数按英文序数词展开（2 → Second edition），字面量原样输出
+% （\bibstring{edition} 在此环境取短式「ed.」，故英文直接用全词）
+\DeclareFieldFormat[inreference]{edition}{%
+  \iffieldequalstr{userd}{chinese}
+    {第#1版}
+    {\ifinteger{#1}{\ccom@editionword{#1}\addspace edition}{#1}}}
+
+% 英文词条主体：写成 bibmacro，经 crosscite 调用，保持 crossref/xref 父条目的继承
+\newbibmacro*{ccom:inreference:en}{%
+  \printfield{title}%
+  \ifnameundef{editor}
+    {}
+    {\setunit{\addcomma\addspace}%
+     \printtext{\bibstring{in}}%
+     \printnames{editor}%
+     \setunit{\addspace}%
+     \printtext{\mkbibparens{edited}}}%
+  \setunit{\addcomma\addspace}%
+  \printfield{maintitle}%
+  \setunit{\addcomma\addspace}%
+  \printfield{booktitle}%
+  \iffieldundef{edition}
+    {}
+    {\setunit{\addspace}%
+     \printtext{\mkbibparens{\printfield{edition}}}}%
+  \setunit{\addcomma\addspace}%
+  \usebibmacro{publisher+location+date}%
+  \iffieldundef{volume}
+    {}
+    {\setunit{\addcomma\addspace}%
+     \printfield{volume}}%基础样式已输出「vol.」
+  \ifboolexpr{test{\iffieldundef{pages}} or not test{\iffieldundef{postnote}}}
+    {}
+    {\setunit{\addcomma\addspace}%
+     \printfield{pages}}}%引用处已给页码时（postnote）不重复输出
+
+\DeclareBibliographyDriver{inreference}{%
+  \usebibmacro{bibindex}%
+  \usebibmacro{begentry}%
+  \iffieldequalstr{userd}{chinese}
+    {\usebibmacro{author/translator+others}%
+     \ifboolexpr{test{\ifnameundef{author}} and test{\ifnameundef{translator}}}
+       {}{\setunit{\labelnamepunct}\newblock}%
+     \usebibmacro{title}%
+     \usebibmacro{in:}%
+     \usebibmacro{crosscite}{inbook:parent}%
+     \usebibmacro{chapter+pages}}
+    {\usebibmacro{crosscite}{ccom:inreference:en}}%
+  \usebibmacro{doi+eprint+url}%
+  \newunit\newblock
+  \iftoggle{bbx:isbn}{\printfield{isbn}}{}%
+  \newunit\newblock
+  \usebibmacro{addendum+pubstate}%
+  \setunit{\bibpagerefpunct}\newblock
+  \usebibmacro{pageref}%
+  \newunit\newblock
+  \iftoggle{bbx:related}
+    {\usebibmacro{related:init}%
+     \usebibmacro{related}}{}%
+  \usebibmacro{annotation}%
+  \usebibmacro{finentry}}
+
+\DeclareBibliographyDriver{book}{%
+  \usebibmacro{bibindex}%
+  \usebibmacro{begentry}%
+  \usebibmacro{author/editor+others/translator+others}%
+  \ifnameundef{namea}{}{\setunit{\labelnamepunct}\newblock}%
+  \ifboolexpr{not (test{\ifnameundef{author}} and test{\ifnameundef{editor}} and
+  test{\ifnameundef{translator}}) and test{\iffieldequalstr{entrysubtype}{classic}}}%
+    {\iffieldundef{origyear}{}{\printfield{origyear}}}{}%
+  \usebibmacro{maintitle+title}%
+  \iftoggle{bbx:gbstrict}{}{%
+    \newunit
+    \printlist{language}%
+    \newunit\newblock
+    \usebibmacro{byauthor}%
+    \newunit\newblock}%
+  \usebibmacro{byeditor+others}%
+  \newunit
+  \ifboolexpr{test{\iffieldequalstr{entrysubtype}{classic}}}{}{\printfield{edition}}%
+  \newunit\newblock
+  \iftoggle{bbx:gbstrict}{}{%
+    \iffieldundef{maintitle}
+      {\printfield{volume}%
+       \printfield{part}}
+      {}%
+    \newunit
+    \printfield{volumes}%
+    \newunit\newblock
+    \usebibmacro{series+number}}%
+  \iffieldequalstr{userd}{chinese}%
+    {\newunit\newblock}%
+    {\setunit{\addperiod\addspace}}%
+  \usebibmacro{publisher+location+date}%
+  \ifboolexpr{test{\iffieldequalstr{entrysubtype}{classic}}}{\printfield{edition}}{}%
+  \usebibmacro{chapter+pages}%
+  \iffieldundef{url}{}{\usebibmacro{modifydate}}%
+  \usebibmacro{doi+eprint+url}%
+  \newunit\newblock
+  \printfield{pagetotal}%
+  \newunit\newblock
+  \iftoggle{bbx:isbn}{\printfield{isbn}}{}%
+  \newunit\newblock
+  \usebibmacro{addendum+pubstate}%
+  \setunit{\bibpagerefpunct}\newblock
+  \usebibmacro{pageref}%
+  \newunit\newblock
+  \iftoggle{bbx:related}
+    {\usebibmacro{related:init}%
+     \usebibmacro{related}}
+    {}%
+  \usebibmacro{annotation}%
+  \usebibmacro{finentry}}

@@ -1,0 +1,22 @@
+# 构建产物（tests/ 下，随时可由 build.sh 重建）
+tests/*.aux
+tests/*.bbl
+tests/*.bcf
+tests/*.blg
+tests/*.fdb_latexmk
+tests/*.fls
+tests/*.log
+tests/*.pdf
+tests/*.run.xml
+tests/*.xdv
+tests/*.synctex.gz
+tests/*.txt
+
+# biber-pinyin 的本地 PAR 缓存（只在本机有效）
+.biber-cache/
+
+# 仓库根目录的编译产物
+build/
+
+# macOS
+.DS_Store
