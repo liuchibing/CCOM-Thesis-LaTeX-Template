@@ -81,6 +81,33 @@ else
   echo "  - 跳过（未生成 test-cnki.txt）"
 fi
 
+echo "【题名内书名号】"
+if [ -f test-bookmarks.txt ]; then
+  TB=$(norm test-bookmarks.txt)
+  check() {  # 覆盖为针对书名号用例的检查
+    local name="$1" pat="$2"
+    if print -r -- "$TB" | grep -qF -- "$(print -r -- "$pat" | tr -d '[:space:]')"; then
+      echo "  ✓ $name"; ((pass++))
+    else
+      echo "  ✗ $name  ← 期望包含：$pat"; ((fail++))
+    fi
+  }
+  check "文章题名·内层书名号" \
+        "李吉提：《姚晨〈秋怀〉中的极繁主义》，《音乐研究》2022年第3期，第20-25页。"
+  check "题名·两处书名号" \
+        "高为杰：《从〈秋怀〉到〈雅歌〉》，《人民音乐》2019年第5期，第10-12页。"
+  check "著作题名·内层书名号" \
+        "张大可：《〈史记〉研究》，北京：中华书局，2000年。"
+  if print -r -- "$TB" | grep -qF "《姚晨《秋怀》"; then
+    echo "  ✗ 内层书名号未改为单书名号"; ((fail++))
+  else
+    echo "  ✓ 内层书名号未叠加为双书名号"; ((pass++))
+  fi
+  unset -f check
+else
+  echo "  - 跳过（未生成 test-bookmarks.txt）"
+fi
+
 echo "【空类标题】"
 if [ -f test-empty.txt ]; then
   TE=$(norm test-empty.txt)

@@ -279,6 +279,38 @@
      }%
     }}
 
+% 6a. 中文题名内的书名号：外层包《》时，内层《》改用单书名号〈〉
+%     题名 姚晨《秋怀》中的极繁主义 → 输出《姚晨〈秋怀〉中的极繁主义》
+%     只对中文条目生效，外文题名原样保留。
+%
+%     实现说明：biblatex 的 DeclareFieldFormat{title} 在使用
+%     \printtext[title]{\bibtitlefont \printfield[titlecase]{title}…}
+%     的路径下，#1 是整个未展开的 token 流（不是字段字符串），故不能在
+%     title 格式内做字符串替换。正确的拦截点是 DeclareFieldFormat{titlecase}，
+%     它通过 \printfield[titlecase]{title} 调用，#1 此时是已展开的字段值。
+%     在此处按条目语言决定是否转换书名号，title/booktitle/journaltitle 格式
+%     只负责外层《》的包裹，不再直接调用替换函数。
+\ExplSyntaxOn
+\tl_new:N \l__ccom_titlemarks_tl
+% \ccom@replacebookmarks{字符串}：将 《》 替换为 〈〉 并输出
+\NewDocumentCommand \ccom@replacebookmarks { m }
+  {
+    \tl_set:Nn \l__ccom_titlemarks_tl {#1}
+    \tl_replace_all:Nnn \l__ccom_titlemarks_tl { 《 } { 〈 }
+    \tl_replace_all:Nnn \l__ccom_titlemarks_tl { 》 } { 〉 }
+    \tl_use:N \l__ccom_titlemarks_tl
+  }
+\ExplSyntaxOff
+
+% titlecase 格式：中文条目下将字段值中的《》替换为〈〉后输出；
+% 外文条目仍走原始的 capitalisewords 路径。
+% 注：titlecase 应用于所有以 \printfield[titlecase]{…} 打印的字段，
+% 包括 title、booktitle、subtitle 等，均需要此转换。
+\DeclareFieldFormat{titlecase}{%
+  \iffieldequalstr{userd}{chinese}%
+    {\ccom@replacebookmarks{#1}}%
+    {\capitalisewords{#1}}}
+
 % 7. 期刊卷期：英文 47(2)
 \renewbibmacro*{volume+number+eid}{%
   \iffieldequalstr{userd}{chinese}%
@@ -305,7 +337,9 @@
 % 8. 英文专著：题名与出版者之间用句点
 % 8a. 词条题名加引号（英文）
 \DeclareFieldFormat[inreference]{title}{%
-  \iffieldequalstr{userd}{chinese}{\gbpunctttl#1\gbpunctttr}{\mkbibquote{#1}}}
+  \iffieldequalstr{userd}{chinese}%
+    {\gbpunctttl\ccominnerbookmarks{#1}\gbpunctttr}%
+    {\mkbibquote{#1}}}
 
 % 8b. 词条（@inreference）专用 driver
 %     规范 p.72：

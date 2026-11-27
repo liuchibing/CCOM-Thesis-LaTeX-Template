@@ -1,0 +1,9 @@
+\documentclass[UTF8,zihao=-4]{ctexart}
+\pagestyle{empty}
+\usepackage[backend=biber,style=ccom,gbnamefmt=fullname,sortlocale=zh__pinyin]{biblatex}
+\addbibresource{test-bookmarks.bib}
+\begin{document}
+文章\footfullcite[21]{lijiti2022}；两处书名号\footfullcite{gao2019}；著作\footfullcite{zhang2000}。
+
+\printccombibliography
+\end{document}

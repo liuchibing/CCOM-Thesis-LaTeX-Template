@@ -26,3 +26,6 @@ build test-empty
 
 # 知网导出用例（@mastersthesis/@phdthesis + school + 直引号）
 build test-cnki
+
+# 题名内书名号用例（外层《》内的《》应改单书名号〈〉）
+build test-bookmarks
