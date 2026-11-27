@@ -222,8 +222,6 @@
   sortlocale = zh__pinyin,
   sorting    = nyt,
 ]{biblatex}
-% 参考文献字体：宋体小五号
-\renewcommand*{\bibfont}{\zihao{-5}}
 
 % 兼容一般用法：\printbibliography 不带选项时转发到 \printccombibliography
 % （规范分节 + 跨小类连续编号）；带选项（keyword、check、title…）时保持

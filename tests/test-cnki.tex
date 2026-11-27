@@ -1,0 +1,10 @@
+\documentclass[UTF8,zihao=-4]{ctexart}
+\pagestyle{empty}
+\usepackage[backend=biber,style=ccom,gbnamefmt=fullname,sortlocale=zh__pinyin]{biblatex}
+\addbibresource{test-cnki.bib}
+\begin{document}
+学位论文\footfullcite{1023705654.nh}；博士\footfullcite{1023000001.nh}；
+期刊\footfullcite[6]{cnki2019}；图书\footfullcite{cnki1987}；外文\footfullcite{enquote2010}；双引号\footfullcite{1024000002.nh}；中英混排\footfullcite{1024000003.nh}；题名开头\footfullcite{1024000004.nh}。
+
+\printccombibliography
+\end{document}

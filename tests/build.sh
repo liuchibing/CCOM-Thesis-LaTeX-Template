@@ -23,3 +23,6 @@ fi
 
 # 空类用例（古籍、其他两类为空时不应输出标题）
 build test-empty
+
+# 知网导出用例（@mastersthesis/@phdthesis + school + 直引号）
+build test-cnki

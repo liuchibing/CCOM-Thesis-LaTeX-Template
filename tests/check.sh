@@ -44,6 +44,43 @@ check "编号·外文重新开始" "1.CarlDahlhaus"
 echo "【电子文献】"
 check "访问于"              "访问于2023年8月15日"
 
+echo "【知网导出条目】"
+if [ -f test-cnki.txt ]; then
+  TC=$(norm test-cnki.txt)
+  check() {  # 覆盖为针对知网用例的检查
+    local name="$1" pat="$2"
+    if print -r -- "$TC" | grep -qF -- "$(print -r -- "$pat" | tr -d '[:space:]')"; then
+      echo "  ✓ $name"; ((pass++))
+    else
+      echo "  ✗ $name  ← 期望包含：$pat"; ((fail++))
+    fi
+  }
+  check "硕士论文·school 转培养单位" \
+        "周婧怡：《姚晨“新文人音乐”创作技法研究》，硕士学位论文，江西师范大学，2023年。"
+  check "博士论文·address" \
+        "李明：《中国传统音乐的美学范畴研究》，博士学位论文，北京：中央音乐学院，2020年。"
+  check "期刊·journal 转刊名" \
+        "王耀华：《中国传统音乐研究三题》，《音乐研究》2019年第2期，第5-12页。"
+  check "著作" \
+        "袁静芳：《民族器乐》，北京：人民音乐出版社，1987年。"
+  check "题名多组直引号" \
+        "赵敏：《从“五四”到“新时期”的音乐思潮》，硕士学位论文，上海音乐学院，2018年。"
+  check "中英混排·只转中文引号" \
+        "的界定与“音乐”》，硕士学位论文，中国音乐学院，2015年。"
+  check "题名开头直引号" \
+        "钱伟：《“非遗”保护的思考》，硕士学位论文，南京艺术学院，2021年。"
+  check "编号·跨小类连续" "2.周婧怡"
+  check "编号·外文独立"   "1.JohnSmith"
+  if print -r -- "$TC" | grep -qF "The“Absolute”MusicProblem"; then
+    echo "  ✗ 外文题名直引号被误改"; ((fail++))
+  else
+    echo "  ✓ 外文题名直引号未被改动"; ((pass++))
+  fi
+  unset -f check
+else
+  echo "  - 跳过（未生成 test-cnki.txt）"
+fi
+
 echo "【空类标题】"
 if [ -f test-empty.txt ]; then
   TE=$(norm test-empty.txt)

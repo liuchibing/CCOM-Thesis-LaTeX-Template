@@ -5,6 +5,51 @@
 \RequireBibliographyStyle{chinese-cajhss}
 
 %============================================================
+% 〇、知网（CNKI）BibTeX 导出适配
+%============================================================
+% 知网导出的学位论文形如
+%   @mastersthesis{1023705654.nh,
+%     author = {周婧怡},
+%     title  = {姚晨"新文人音乐"创作技法研究},
+%     school = {江西师范大学},
+%     year   = {2023}}
+% 基础样式与 biblatex 已能接住，.bib 不必改写：
+%   · @mastersthesis / @phdthesis 自动转为 @thesis，并补 type = mathesis /
+%     phdthesis，输出「硕士学位论文」「博士学位论文」；
+%   · school 自动转为 institution，输出培养单位；
+%   · 无 language 域时，由题名/作者的汉字自动判定为中文条目。
+% 唯一需要修正的是知网题名里的西文直引号 "……"：中文行文应为 “……”，
+% 直接输出会得到两个右引号（”……”）。下面只匹配「引号内含汉字」的成对
+% 直引号，外文题名中的直引号原样保留。
+% 左引号前必须是中文字符/标点（或题名开头），以免把英文成对引号的右引号
+% 误当作中文引号的左引号（如 论"music"的界定与"音乐"）。
+% 注：正则中的直引号写作 \x22——字面量 " 会破坏 .bcf 的 XML 属性。
+\DeclareSourcemap{
+  \maps[datatype=bibtex]{
+    \map[overwrite]{
+      \step[fieldsource=title,
+            match=\regexp{([^\x00-\x7F])\x22([^\x22]*[\x{2FF0}-\x{9FA5}][^\x22]*)\x22},
+            replace=\regexp{$1“$2”}]
+    }
+    \map[overwrite]{
+      \step[fieldsource=title,
+            match=\regexp{^\x22([^\x22]*[\x{2FF0}-\x{9FA5}][^\x22]*)\x22},
+            replace=\regexp{“$1”}]
+    }
+    \map[overwrite]{
+      \step[fieldsource=booktitle,
+            match=\regexp{([^\x00-\x7F])\x22([^\x22]*[\x{2FF0}-\x{9FA5}][^\x22]*)\x22},
+            replace=\regexp{$1“$2”}]
+    }
+    \map[overwrite]{
+      \step[fieldsource=booktitle,
+            match=\regexp{^\x22([^\x22]*[\x{2FF0}-\x{9FA5}][^\x22]*)\x22},
+            replace=\regexp{“$1”}]
+    }
+  }
+}
+
+%============================================================
 % 〇、参考文献表：序号 1. 2. 3. 与分节
 %============================================================
 % 参考文献表环境：自定义计数器，只给实际输出的条目编号
@@ -96,7 +141,7 @@
 % 分节标题：规范 p.73 要求"一、中文参考文献""（一）著作"等均用小四号字
 \newcommand*{\ccom@bibhead}[1]{%
   \par\addvspace{\baselineskip}%
-  {\centering\songti\zihao{-4}#1\par}%
+  {\songti\zihao{-4}#1\par}%
   \addvspace{0.5\baselineskip}%
   \@afterheading}
 % 子类标题（（一）著作…）统一走 \ccom@bibhead
