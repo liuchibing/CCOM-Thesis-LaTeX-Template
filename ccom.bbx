@@ -466,3 +466,28 @@
     {}%
   \usebibmacro{annotation}%
   \usebibmacro{finentry}}
+
+%============================================================
+% 三、作者国籍/朝代标注（六角括号）
+%============================================================
+% 规范 p.71：译著在作者名前用六角括号标注国籍（〔美〕保罗·亨利·朗）；
+% 古文文献作者为清代以前的，作者名前用六角括号标注朝代（〔汉〕司马迁）。
+%
+% 数据侧使用 biblatex 的「数据注解」（data annotation）表达，姓名保持干净：
+%   author           = {司马迁},
+%   author+an:nation = {1="汉"},   % 1 = 第一位作者，多作者用「;」分隔
+% 样式在排每个人名时取出 nation 注解，输出〔汉〕。注解值必须用双引号
+%（字面注解）；写成 1=汉 会被当作关键字注解，不会输出任何内容。
+%
+% 相比把〔汉〕直接写进 author 的好处：姓名、排序键、姓名哈希与消歧都不受
+% 标注影响（旧写法 author = {{〔汉〕司马迁}} 仍可照常输出，但排序会带上括号）。
+%
+% 挂接点说明：name:delim 在每个人名开头输出顿号等分隔符，注解接在其后，
+% 才得到「王甲乙、〔宋〕李丙丁」而不是「王甲乙〔宋〕、李丙丁」。
+\expandafter\let\expandafter\ccom@name@delim
+  \csname abx@macro@name:delim\endcsname
+\renewbibmacro*{name:delim}[1]{%
+  \ccom@name@delim{#1}%
+  \hasitemannotation[\currentname][nation]
+    {\printtext{〔\getitemannotation[\currentname][nation]〕}}
+    {}}

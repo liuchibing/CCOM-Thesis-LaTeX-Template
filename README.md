@@ -518,23 +518,25 @@ xelatex main
 | 学位论文 | `@thesis` + `type = {硕士学位论文}` + `institution` + `address` + `year` | 类型文字原样输出。 |
 | 报纸 | `@newspaper` + `journaltitle` + `date` + `number`（期）+ `pages`（版次） | “2002年11月21日第46期第3版”。 |
 | 古籍 | `@book` + `entrysubtype = {classic}` | 归入“（三）古籍”；版次位置按规范调整。 |
+| 国籍 / 朝代 | `author+an:nation = {1="汉"}` | 在作者名前输出〔汉〕；注解值必须用双引号，多作者写作 `{1="唐"; 2="宋"}`。 |
 | 电子文献 | `@online` + `url` + `urldate` | 中文“访问于 2023年8月15日”；英文 `accessed …`。 |
 | 词典词条 | `@inreference` + `title` + `booktitle` + `editor` + `edition`（整数）+ `volume` + `pages` | `"Violoncello", in Stanley Sadie (edited), The New Grove … (Second edition), London: …, 2001, vol. 26, p.750.` |
 
 几个容易出错的例子：
 
 ```bibtex
-% 译著：译者、校订者
+% 译著：国籍标注、译者、校订者
 @book{lang2001,
-  author     = {{[美]保罗·亨利·朗}},
-  title      = {西方文明中的音乐},
-  translator = {顾连理 and 张洪岛 and 杨燕迪 and 汤亚汀},
-  editor     = {杨燕迪},
-  editortype = {校订},
-  address    = {贵阳},
-  publisher  = {贵州人民出版社},
-  year       = {2001},
-  language   = {chinese},
+  author           = {保罗·亨利·朗},
+  author+an:nation = {1="美"},
+  title            = {西方文明中的音乐},
+  translator       = {顾连理 and 张洪岛 and 杨燕迪 and 汤亚汀},
+  editor           = {杨燕迪},
+  editortype       = {校订},
+  address          = {贵阳},
+  publisher        = {贵州人民出版社},
+  year             = {2001},
+  language         = {chinese},
 }
 
 % 报纸：number = 期号，pages = 版次
@@ -548,15 +550,16 @@ xelatex main
   language     = {chinese},
 }
 
-% 古籍
+% 古籍：朝代标注
 @book{sima1974,
-  author       = {{〔汉〕司马迁}},
-  title        = {史记},
-  address      = {北京},
-  publisher    = {中华书局},
-  year         = {1974},
-  entrysubtype = {classic},
-  language     = {chinese},
+  author           = {司马迁},
+  author+an:nation = {1="汉"},
+  title            = {史记},
+  address          = {北京},
+  publisher        = {中华书局},
+  year             = {1974},
+  entrysubtype     = {classic},
+  language         = {chinese},
 }
 
 % 英文词典词条
@@ -574,6 +577,20 @@ xelatex main
 ```
 
 完整示例（覆盖中文著作/期刊/古籍/析出/报纸、英文著作/论文/词条、电子文献、学位论文）见仓库中的 `refs.bib`。
+
+#### 国籍 / 朝代标注
+
+规范要求译著在作者名前标注国籍、清代以前的作者标注朝代，均用六角括号：〔美〕保罗·亨利·朗、〔汉〕司马迁。样式用 biblatex 的[数据注解](https://mirrors.ctan.org/macros/latex/contrib/biblatex/doc/biblatex.pdf)（data annotation）表达，不把括号写进姓名：
+
+```bibtex
+author           = {司马迁},
+author+an:nation = {1="汉"},          % 1 = 第 1 位作者
+```
+
+- 注解值必须用**双引号**（字面注解）。写成 `1=汉` 会被当作关键字注解，不会输出。
+- 多作者逐个标注：`author+an:nation = {1="唐"; 2="宋"}`，输出“〔唐〕王甲乙、〔宋〕李丙丁”。
+- 只对注明了 `nation` 的人名输出〔〕；编者、译者不受影响。
+- 姓名本身保持干净，排序（拼音）、姓名哈希与消歧都不受标注影响。旧写法 `author = {{〔汉〕司马迁}}` 仍能照常输出，但排序键会带上括号，不建议继续使用。
 
 ### 4.5 知网（CNKI）导出的条目
 
