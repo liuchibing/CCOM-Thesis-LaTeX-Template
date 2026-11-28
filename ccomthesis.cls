@@ -48,15 +48,15 @@
 %------------------------------------------------------------------
 \RequirePackage{iftex}
 \ifXeTeX
-  \RequirePackage{fontspec}
-  \setmainfont{Times New Roman}
+\RequirePackage{fontspec}
+\setmainfont{Times New Roman}
 \fi
 \ifLuaTeX
-  \RequirePackage{fontspec}
-  \directlua{
-    luaotfload.add_fallback("SymbolsFallback",{"Apple Symbols:mode=harf;"})
-  }
-  \setmainfont{Times New Roman}[RawFeature={fallback=SymbolsFallback}]
+\RequirePackage{fontspec}
+\directlua{
+  luaotfload.add_fallback("SymbolsFallback",{"Apple Symbols:mode=harf;"})
+}
+\setmainfont{Times New Roman}[RawFeature={fallback=SymbolsFallback}]
 \fi
 
 %------------------------------------------------------------------
@@ -90,18 +90,33 @@
   subsection = {
     format      = \songti\zihao{4},
     indent      = \parindent,
+    hang        = false,
     name        = {,、},
     number      = \chinese{subsection},
     tocline     = {\csname CTEXthe#1\endcsname#2},
     beforeskip  = {12pt},
     afterskip   = {6pt},
   },
+  subsubsection = {
+    format      = \songti\zihao{4},
+    indent      = \parindent,
+    hang        = false,
+    name        = {（,）},
+    number      = \chinese{subsubsection},
+    tocline     = {\csname CTEXthe#1\endcsname#2},
+    beforeskip  = {12pt},
+    afterskip   = {6pt},
+  },
+  secnumdepth = 3,
 }
 \ifXeTeX
   \ctexset{subsection/aftername={}}
 \fi
 \ifLuaTeX
+  % 使用LuaLaTeX时，ctex默认设置会导致序号标点后多一个空格，清空aftername又会导致标题文字紧贴标点右侧，都不符合正常习惯。
+  % 设置成\enspace之后，最终外观反而符合正常习惯。
   \ctexset{subsection/aftername={\enspace}}
+  \ctexset{subsubsection/aftername={\enspace}}
 \fi
 
 % 每章另起右页（双面打印要求）
@@ -229,8 +244,8 @@
 \let\ccom@stdprintbibliography\printbibliography
 \renewcommand*{\printbibliography}[1][]{%
   \ifblank{#1}
-    {\printccombibliography}
-    {\ccom@stdprintbibliography[#1]}}
+  {\printccombibliography}
+{\ccom@stdprintbibliography[#1]}}
 
 %------------------------------------------------------------------
 % 13. 封面信息存储命令
@@ -254,7 +269,7 @@
 
     \vspace{2cm}
     {\fontsize{31.54bp}{37.848bp}\selectfont\heiti\bfseries
-      \if@doctor 博士学位论文\else 硕士学位论文\fi}
+    \if@doctor 博士学位论文\else 硕士学位论文\fi}
 
     \vspace{1.5cm}
     \begin{adjustwidth}{-1cm}{-1cm}
@@ -264,7 +279,7 @@
 
     \vspace{2cm}
     \NewDocumentCommand{\titlepagecontentbox}{m}{%
-      \underline{\makebox[5cm][l]{\quad##1}}}
+    \underline{\makebox[5cm][l]{\quad##1}}}
     \zihao{-4}
     \begin{tblr}{column{2}={cmd=\titlepagecontentbox}}
       作者姓名： & \@author \\
@@ -409,9 +424,9 @@
   \cleardoublepage
   \thispagestyle{plain}%
   \if@ccom@appendixhead
-    {\centering\heiti\zihao{-2}\bfseries 附\quad 录\par}%
-    \vspace{18pt}%
-    \global\@ccom@appendixheadfalse
+  {\centering\heiti\zihao{-2}\bfseries 附\quad 录\par}%
+  \vspace{18pt}%
+  \global\@ccom@appendixheadfalse
   \fi
   \noindent{\heiti\zihao{-3}\bfseries #1：#2\par}%
   \vspace{12pt}%
