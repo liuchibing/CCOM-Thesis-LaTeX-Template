@@ -152,11 +152,11 @@
 % 8. 脚注：带圈阿拉伯数字，每页重新计数，宋体小五号
 %------------------------------------------------------------------
 \RequirePackage{circledtext}
-\renewcommand{\thefootnote}{\raisebox{0.5ex}{\circledtext[charf=\zihao{8}]{\arabic{footnote}}}}
 \renewcommand{\footnotesize}{\zihao{-5}}
 \RequirePackage[perpage]{footmisc}
 \RequirePackage{scrextend}
-\deffootnote[1em]{0em}{2\ccwd}{\makebox[1em][l]{\textsuperscript{\thefootnotemark}}}
+\deffootnotemark{\textsuperscript{\raisebox{0.5ex}{\circledtext[charf=\zihao{8}]{\arabic{footnote}}}}}
+\deffootnote[1em]{0em}{2\ccwd}{\makebox[1em][l]{\textsuperscript{\circledtext[charf=\zihao{8}]{\arabic{footnote}}}}}
 
 %------------------------------------------------------------------
 % 9. 浮动体：谱例（score）环境；图/表/谱例编号 章-序
@@ -167,7 +167,6 @@
 %   - 表题：小四号黑体，表格上方居中                        → C9
 %------------------------------------------------------------------
 \RequirePackage{newfloat}
-\RequirePackage{caption}
 
 \DeclareFloatingEnvironment[
   fileext  = los,
@@ -181,6 +180,7 @@
 \renewcommand{\thetable}{\thechapter-\arabic{table}}
 \renewcommand{\thescore}{\thechapter-\arabic{score}}
 
+\RequirePackage{caption}
 % 注意：caption 的 font/labelfont 不能直接写"字面代码"形式
 %   \captionsetup{font = {\zihao{4}}}
 % 在 TeX Live 2026（LaTeX2e 2026-11-01 内核 + caption v3.6o）下，这种写法
