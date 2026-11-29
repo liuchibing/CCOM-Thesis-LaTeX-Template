@@ -50,6 +50,7 @@
 \ifXeTeX
 \RequirePackage{fontspec}
 \setmainfont{Times New Roman}
+\setsansfont{Arial}
 \fi
 \ifLuaTeX
 \RequirePackage{fontspec}
@@ -57,6 +58,7 @@
   luaotfload.add_fallback("SymbolsFallback",{"Apple Symbols:mode=harf;"})
 }
 \setmainfont{Times New Roman}[RawFeature={fallback=SymbolsFallback}]
+\setsansfont{Arial}[RawFeature={fallback=SymbolsFallback}]
 \fi
 
 %------------------------------------------------------------------
@@ -150,9 +152,11 @@
 % 8. 脚注：带圈阿拉伯数字，每页重新计数，宋体小五号
 %------------------------------------------------------------------
 \RequirePackage{circledtext}
-\renewcommand{\thefootnote}{\circledtext[charf=\tiny]{\arabic{footnote}}}
-\RequirePackage[perpage]{footmisc}
+\renewcommand{\thefootnote}{\raisebox{0.5ex}{\circledtext[charf=\zihao{8}]{\arabic{footnote}}}}
 \renewcommand{\footnotesize}{\zihao{-5}}
+\RequirePackage[perpage]{footmisc}
+\RequirePackage{scrextend}
+\deffootnote[1em]{0em}{2\ccwd}{\makebox[1em][l]{\textsuperscript{\thefootnotemark}}}
 
 %------------------------------------------------------------------
 % 9. 浮动体：谱例（score）环境；图/表/谱例编号 章-序
@@ -184,14 +188,16 @@
 % 放进 \AtBeginDocument 则改报 "Bad space factor (0)"（LuaLaTeX）
 % 或 "Missing \endcsname inserted"（XeLaTeX），编译中止。
 % 正确做法：用 \DeclareCaptionFont 先声明字体键，再按键名引用。
-\DeclareCaptionFont{ccomcaption}{\zihao{-4}}
-\DeclareCaptionFont{ccomlabel}{\heiti\zihao{-4}}
+\DeclareCaptionFont{ccomcaption}{\heiti\zihao{-4}}
+\DeclareCaptionFont{ccomlabel}{\sffamily\heiti\zihao{-4}}
+% 中文冒号作为labelsep。
+\DeclareCaptionLabelSeparator{zhcolon}{：}
 
 % 通用题名：小四号黑体
 \captionsetup{
   font      = ccomcaption,
   labelfont = ccomlabel,
-  labelsep  = quad,
+  labelsep  = zhcolon,
 }%
 % 表题：表格上方 (position=above)
 \captionsetup[table]{position=above}%
@@ -205,7 +211,7 @@
   margin          = {2em, 0pt},
   font            = ccomcaption,
   labelfont       = ccomlabel,
-  labelsep        = quad,
+  labelsep        = zhcolon,
 }%
 
 %------------------------------------------------------------------
