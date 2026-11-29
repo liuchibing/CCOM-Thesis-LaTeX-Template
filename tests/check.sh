@@ -46,6 +46,17 @@ check "编号·外文重新开始" "1.CarlDahlhaus"
 echo "【电子文献】"
 check "访问于"              "访问于2023年8月15日"
 
+echo "【全文引用 fullcite】"
+check "正文整条·中文（与脚注同格式）" \
+      "于润洋：《现代西方音乐哲学导论》，长沙：湖南教育出版社，2000年，第60页。"
+check "正文整条·外文"       "1978,p.13"
+# \fullcite 应随文出现，不落入脚注区（允许折行，故连带下一行）
+if grep -A1 -F "正文整条引用" test.txt | tr -d '[:space:]' | grep -qF "第60页。"; then
+  echo "  ✓ 正文整条·随文输出"; ((pass++))
+else
+  echo "  ✗ 正文整条·未随文输出（可能落在脚注中）"; ((fail++))
+fi
+
 echo "【知网导出条目】"
 if [ -f test-cnki.txt ]; then
   TC=$(norm test-cnki.txt)

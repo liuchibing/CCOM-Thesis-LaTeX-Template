@@ -452,7 +452,7 @@ xelatex main
 
 > 高级用法：`ccom.bbx` / `ccom.cbx` 本身是标准的 biblatex 样式文件，也可以在非本类的文档中通过 `style=ccom` 加载；但脚注带圈、文献表字体等版式由 `ccomthesis.cls` 设置，脱离本类时需自行补齐。
 
-### 4.2 引用：`\footfullcite`
+### 4.2 引用：`\footfullcite` 与 `\fullcite`
 
 正文引用使用**脚注全文引用**，页码写在引用处：
 
@@ -462,7 +462,13 @@ xelatex main
 ……不涉及具体页码时\footfullcite{dahlhaus1978}。
 ```
 
-输出规则：
+需要把整条文献直接排在正文（不放进脚注）时，用 `\fullcite`，参数与 `\footfullcite` 相同，输出样式也完全一致——`\footfullcite` 就是 `\fullcite` 的脚注版，两者共用同一套代码：
+
+```latex
+……详见\fullcite[56]{yu2000}。
+```
+
+输出规则（两种命令相同）：
 
 | 情形 | 输出 |
 |---|---|
@@ -475,7 +481,7 @@ xelatex main
 
 - 页码只写在引用处；文献表中的条目本身不再重复该页码。对图书，建议**不要**在 `.bib` 里写 `pages`，引用时用 `[页码]` 给出即可。
 - 脚注编号为带圈数字，每页重新计数。
-- 基础样式还提供 `\cite`、`\textcite` 等 biblatex 命令，但本模版按规范只保证 `\footfullcite` 的排版效果。
+- 基础样式还提供 `\cite`、`\textcite` 等 biblatex 命令，但本模版按规范只保证 `\footfullcite` 与 `\fullcite` 的排版效果。
 
 ### 4.3 文献表
 

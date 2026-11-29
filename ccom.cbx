@@ -15,18 +15,37 @@
     {\IfSubStr{#1}{-}{pp.#1}{p.#1}}}
 
 %------------------------------------------------------------
-% 2. 脚注全文引用
+% 2. 全文引用：\fullcite（正文随文整条）与 \footfullcite（脚注版）
+%    按 biblatex 惯例，两者用同一套代码声明，唯一差别是
+%    \fullcite 无输出例程、\footfullcite 的可选参数取 \mkbibfootnote，
+%    因此 \footfullcite 就是把 \fullcite 的输出放进脚注。
 %    - 姓名取文献表的上限（译者不截断）
 %    - 中文条目末尾补句号
 %------------------------------------------------------------
-\DeclareCiteCommand{\footfullcite}[\mkbibfootnote]
-  {\defcounter{maxnames}{\blx@maxbibnames}%
-   \defcounter{minnames}{\blx@minbibnames}%
-   \usebibmacro{prenote}}
-  {\usebibmacro{citeindex}%
-   \usedriver
-     {\DeclareNameAlias{sortname}{default}}
-     {\thefield{entrytype}}}
+% 公共代码：引用前、引用主体、引用后
+\newcommand*{\ccom@fullciteprenote}{%
+  \defcounter{maxnames}{\blx@maxbibnames}%
+  \defcounter{minnames}{\blx@minbibnames}%
+  \usebibmacro{prenote}}
+\newcommand*{\ccom@fullcitecode}{%
+  \usebibmacro{citeindex}%
+  \usedriver
+    {\DeclareNameAlias{sortname}{default}}
+    {\thefield{entrytype}}}
+\newcommand*{\ccom@fullcitepostnote}{%
+  \usebibmacro{postnote}%
+  \unspace\iffieldequalstr{userd}{chinese}{\gbpunctdot}{\adddot}}
+
+% \fullcite：正文中整条输出
+\DeclareCiteCommand{\fullcite}
+  {\ccom@fullciteprenote}
+  {\ccom@fullcitecode}
   {\multicitedelim}
-  {\usebibmacro{postnote}%
-   \unspace\iffieldequalstr{userd}{chinese}{\gbpunctdot}{\adddot}}
+  {\ccom@fullcitepostnote}
+
+% \footfullcite：\fullcite 的脚注版
+\DeclareCiteCommand{\footfullcite}[\mkbibfootnote]
+  {\ccom@fullciteprenote}
+  {\ccom@fullcitecode}
+  {\multicitedelim}
+  {\ccom@fullcitepostnote}
