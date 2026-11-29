@@ -109,16 +109,31 @@
     beforeskip  = {12pt},
     afterskip   = {6pt},
   },
-  secnumdepth = 3,
+  paragraph = {
+    format      = \songti\zihao{-4},
+    indent      = \parindent,
+    hang        = false,
+    name        = {,.},
+    number      = \arabic{paragraph},
+    tocline     = {\csname CTEXthe#1\endcsname#2},
+    beforeskip  = {0pt},
+    afterskip   = {0pt},
+    runin       = false,
+  },
+  secnumdepth = 4,
 }
 \ifXeTeX
-  \ctexset{subsection/aftername={}}
+\ctexset{subsection/aftername={}}
 \fi
 \ifLuaTeX
-  % 使用LuaLaTeX时，ctex默认设置会导致序号标点后多一个空格，清空aftername又会导致标题文字紧贴标点右侧，都不符合正常习惯。
-  % 设置成\enspace之后，最终外观反而符合正常习惯。
-  \ctexset{subsection/aftername={\enspace}}
-  \ctexset{subsubsection/aftername={\enspace}}
+% 使用LuaLaTeX时，ctex默认设置会导致序号标点后多一个空格，清空aftername又会导致标题文字紧贴标点右侧，都不符合正常习惯。
+% 设置成\enspace之后，最终外观反而符合正常习惯。
+\ctexset{
+  subsection/aftername={\enspace},
+  subsubsection/aftername={\enspace},
+  % paragraph的aftername清空效果更好。
+  paragraph/aftername={},
+}
 \fi
 
 % 每章另起右页（双面打印要求）
