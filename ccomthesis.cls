@@ -120,7 +120,18 @@
     afterskip   = {0pt},
     runin       = false,
   },
-  secnumdepth = 4,
+  subparagraph = {
+    format      = \songti\zihao{-4},
+    indent      = \parindent,
+    hang        = false,
+    name        = {（,）},
+    number      = \arabic{subparagraph},
+    tocline     = {\csname CTEXthe#1\endcsname#2},
+    beforeskip  = {0pt},
+    afterskip   = {0pt},
+    runin       = false,
+  },
+  secnumdepth = 5,
 }
 \ifXeTeX
 \ctexset{subsection/aftername={}}
@@ -133,6 +144,7 @@
   subsubsection/aftername={\enspace},
   % paragraph的aftername清空效果更好。
   paragraph/aftername={},
+  subparagraph/aftername={},
 }
 \fi
 
