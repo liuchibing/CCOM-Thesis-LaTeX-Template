@@ -55,7 +55,11 @@
 \ifLuaTeX
 \RequirePackage{fontspec}
 \directlua{
-  luaotfload.add_fallback("SymbolsFallback",{"Apple Symbols:mode=harf;"})
+  luaotfload.add_fallback("SymbolsFallback",{
+    "Apple Symbols:mode=harf;",
+    "Apple Color Emoji:mode=harf;",
+    "Songti SC:mode=node;",
+  })
 }
 \setmainfont{Times New Roman}[RawFeature={fallback=SymbolsFallback}]
 \setsansfont{Arial}[RawFeature={fallback=SymbolsFallback}]
@@ -180,10 +184,11 @@
 %------------------------------------------------------------------
 \RequirePackage{circledtext}
 \renewcommand{\footnotesize}{\zihao{-5}}
-\RequirePackage[perpage]{footmisc}
 \RequirePackage{scrextend}
-\deffootnotemark{\textsuperscript{\raisebox{0.5ex}{\circledtext[charf=\zihao{8}]{\arabic{footnote}}}}}
-\deffootnote[1em]{0em}{2\ccwd}{\makebox[1em][l]{\textsuperscript{\circledtext[charf=\zihao{8}]{\arabic{footnote}}}}}
+\RequirePackage[perpage]{footmisc} % footmisc必须在scrextend的deffootnote之前加载，否则scrextend为正文中脚注标记和脚注中编号分别设置格式的功能无法生效。
+\deffootnote[1em]{0em}{2\ccwd}{\makebox[1em][l]{\textsuperscript{\circledtext[charf=\zihao{8}]{\thefootnotemark}}}}
+\deffootnotemark{\textsuperscript{\raisebox{0.5ex}{\circledtext[charf=\zihao{8}]{\thefootnotemark}}}}
+
 
 %------------------------------------------------------------------
 % 9. 浮动体：谱例（score）环境；图/表/谱例编号 章-序
@@ -244,7 +249,10 @@
 %------------------------------------------------------------------
 % 10. 常用宏包
 %------------------------------------------------------------------
+% Tabularray适配
 \RequirePackage{tabularray}
+\UseTblrLibrary{counter} % 解决表格内脚注计数问题
+% Tabularray 汉化
 \DefTblrTemplate{conthead-text}{default}{（续表）}
 \DefTblrTemplate{contfoot-text}{default}{接下页}
 \RequirePackage{graphicx}
